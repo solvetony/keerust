@@ -1,0 +1,16 @@
+--- a/extension.js
++++ b/extension.js
+@@ -2014,7 +2014,12 @@
+         ];
+ 
++        const selection = Shell.Global.get().get_display().get_selection();
++        const isSecret = () => (selection.get_mimetypes(Meta.SelectionType.SELECTION_CLIPBOARD) ?? [])
++            .some(type => type.toLowerCase() === 'x-kde-passwordmanagerhint');
++
+         for (let type of mimetypes) {
++            if (isSecret()) return null;
+             let result = await new Promise(resolve => this.extension.clipboard.get_content(CLIPBOARD_TYPE, type, (clipBoard, bytes) => {
+-                if (bytes === null || bytes.get_size() === 0) {
++                if (isSecret() || bytes === null || bytes.get_size() === 0) {
+                     resolve(null);
+                     return;

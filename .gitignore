@@ -1,0 +1,4 @@
+/target/
+core.*
+*.rqkey
+!/tests/data/Login.rqkey

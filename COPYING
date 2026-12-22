@@ -1,0 +1,44 @@
+KeeRust
+Copyright (C) 2026 Eugene Gusev <admin@hda.me>
+
+KeeRust is inspired by KeePassX.
+
+KeeRust is free software. You can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 2 or, at your option, version 3.
+
+KeeRust is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY, without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
+for more details.
+
+The complete terms are in LICENSE.GPL-2 and LICENSE.GPL-3.
+SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+
+Scope and distribution
+----------------------
+This choice applies to original KeeRust contributions. The combined
+Linux desktop build is distributed under GPL version 3, including when
+it incorporates Apache-2.0 components. Third-party material retains its
+own copyright notices and licensing terms. The matching source archive
+is keerust-source.tar.gz.
+
+Third-party material
+--------------------
+The bundled KeePassXC icons and credits are listed in
+assets/licenses/ICONS.txt. That directory includes the Apache-2.0,
+MIT and CC0 texts. The original KeePassX application icon is not bundled.
+
+KeePassX compatibility fixtures retain the upstream notices and terms
+in tests/data/COPYING, tests/data/LICENSE.GPL-2, tests/data/LICENSE.GPL-3
+and tests/data/README.md. The upstream COPYING file describes the wider
+KeePassX project, including files not distributed with KeeRust.
+
+See licenses/DEPENDENCIES.txt for the Linux Cargo dependency inventory,
+copyright notices, license texts and notes about bundled SQLite and
+system libraries. The source archive includes the original crate files.
+
+The Flatpak includes dynamically linked libykpers, libyubikey, libusb
+and json-c. Their copyright notices and terms are in licenses/native.
+The matching libusb source and Debian packaging are in that directory
+in the source archive. The libraries can be replaced when rebuilding.

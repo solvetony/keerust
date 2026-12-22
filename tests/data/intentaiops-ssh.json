@@ -1,0 +1,22 @@
+{
+  "format": "webminai-settings",
+  "version": 1,
+  "kdf": {
+    "name": "scrypt",
+    "cost": 16384,
+    "blockSize": 8,
+    "parallelization": 1,
+    "maxmem": 33554432,
+    "salt": "AQEBAQEBAQEBAQEBAQEBAQ"
+  },
+  "servers": {
+    "fixture": {
+      "secret": {
+        "algorithm": "aes-256-gcm",
+        "nonce": "Pyvwiy-tYuJ_fRsP",
+        "ciphertext": "YHc_qqtR0UBc9nDKUU71ntsEGH1FCG4aEVbxcwkDh9Yi1xJ1Ue3aZnmEeUE76erIp9xzQ_B1rZ2sqEodwAzur13foLdbQZ5QsqVtuSxwv6PDzI0c2Z8oxXmbGnwSKkJ6JbYYblvvI9hMIijAbOs-mR4",
+        "tag": "agSP7Mo_Jquvj7htVEP00w"
+      }
+    }
+  }
+}

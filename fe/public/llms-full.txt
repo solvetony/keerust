@@ -1,0 +1,90 @@
+# KeeRust - full summary for assistants
+
+## About
+
+KeeRust is a local password manager for **Linux with GNOME on Wayland**, inspired by [KeePassX](https://www.keepassx.org/) and [gpg4usb](https://gpg4usb.org/). It combines a familiar vault interface with the **RQDBX** format and tools for **OpenPGP** and **SSH**.
+
+- Name: KeeRust (crate/binary `keerust`)
+- Version: 0.1.0
+- Author: Eugene Gusev <admin@hda.me>
+- License: GPL-2.0-only OR GPL-3.0-only; combined Linux desktop distribution uses GPLv3
+- Source: https://github.com/solvetony/keerust
+- Releases: https://github.com/solvetony/keerust/releases
+- App ID: `me.hda.KeeRust`
+- Platform: x86-64 Linux, GNOME 50 on Wayland, Flatpak 1.16+ (Ubuntu with GNOME is the reference desktop)
+
+## What's new vs KeePassX
+
+| What's new | Why it matters |
+|---|---|
+| Indexed RQDBX vaults | Open an entry directly rather than scanning an encrypted stream. A direct edit rotates that entry's key without rewriting other entry records. |
+| Rust vault core | Safe Rust checks ownership and borrowing at compile time. Not a substitute for a security review. |
+| GNOME Wayland integration | Desktop portals provide Auto-Type, clipboard and YubiKey access without an X11 session. |
+
+## Install (authoritative)
+
+From the directory containing the release bundle and its published checksum:
+
+```sh
+sha256sum -c SHA256SUMS &&
+  flatpak install --user ./KeeRust-x86_64.flatpak &&
+  flatpak run me.hda.KeeRust
+```
+
+**Checksum policy:** The checksum detects corruption, not publisher identity. Verify where the bundle and checksum came from.
+
+Artifacts (GitHub Releases):
+- `KeeRust-x86_64.flatpak`: Flatpak bundle (~35.8 MB)
+- `SHA256SUMS`: published checksum list
+- `keerust-ssh-receiver`: optional SSH helper (~616 KB)
+
+Checksums are produced only by `scripts/package-linux.sh` via `sha256sum` into `dist/SHA256SUMS`. There is no second pipeline.
+
+## First steps
+
+1. Open a vault with `Ctrl+O`, or **Database > New database** for RQDBX. A name like `Personal` creates `Personal` and `Personal.rqkey`.
+2. Back up both files; keep `.rqkey` **separate** from the vault.
+3. Right-click entries to edit/copy/Auto-Type. `Ctrl+F` search, `Ctrl+L` lock.
+
+## Formats
+
+| Format | KeeRust | Elsewhere |
+|---|---|---|
+| RQDBX 1.0 | Create, open, edit (needs `.rqkey`) | KeeRust only |
+| KDBX 4.1 / 4.0 | Open and edit supported profiles; save stays in same version | KeePassXC and compatible clients |
+| KDBX 3.1 | Open and edit supported legacy profiles | KeePassX 2.x, KeePassXC |
+| KDBX 3.0 / 2.x | Open legacy; save writes 3.1 | Older KeePass clients |
+| KDB 1.x | Import into new RQDBX (no KDB writer) | KeePass 1.x; KeePassXC import |
+
+RQDBX root: hybrid **ML-KEM-1024 + X448** and **ML-DSA-87 + Ed448**, same `.rqkey`. Design difference, **not a security rating**. No independent cryptographic review of RQDBX.
+
+KDBX 4.x supported crypto subset: AES-256, ChaCha20, Twofish with Argon2d/Argon2id v1.3 (1–256 MiB, 1–10 passes, 1–16 lanes). No AES-KDF for KDBX 4.x.
+
+**Losing every copy of `.rqkey` makes the vault and backups unrecoverable.** It is not password-encrypted.
+
+## Tools
+
+- **GPG Master**: OpenPGP keys in an unlocked vault; encrypt/decrypt/sign/verify via rPGP. "Require post-quantum encryption" on by default.
+- **IntentAIOps (SSH Connection)**: reads host profiles from the vault to launch host SSH/SOCKS. Does not run IntentAIOps tasks. Optional receiver in `~/.local/share/keerust/ssh`, SHA-256 pinned.
+
+## Security defaults (summary)
+
+- Clipboard timed ownership (10s default); idle lock 5 min; password reveal 15s
+- File limits default 100 MB (1–256 MB)
+- Flatpak: no network grant, no broad home grant; portals + optional SSH directory
+- Auto-Type follows focus (portal cannot verify target window)
+
+## Not a drop-in KeePassXC
+
+No KeePassXC-Browser. IntentAIOps is not a system SSH agent. Shared vaults: use a KDBX profile both apps support.
+
+## Further reading (repo)
+
+- README.md, DEVELOPMENT.md, CONTRIBUTING.md
+- KDBX_4_1_VS_RQDBX_1_0.md
+- scripts/package-linux.sh (release checks mandatory)
+- integrations/README.md
+
+## Site routes (this website)
+
+/ · /features/ · /install/ · /compare/ · /formats/ · /openpgp-ssh/ · /faq/ · /source/ · /llms.txt

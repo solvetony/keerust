@@ -1,0 +1,40 @@
+{
+  "name": "keerust-fe",
+  "private": true,
+  "version": "0.1.0",
+  "description": "KeeRust project website — install, SHA-256 verification, and product docs",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "lint": "standard",
+    "lint:fix": "standard --fix"
+  },
+  "dependencies": {
+    "preact": "^10.25.4",
+    "preact-render-to-string": "^6.5.13"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "standard": "^17.1.2"
+  },
+  "standard": {
+    "env": [
+      "browser",
+      "es2022",
+      "node"
+    ],
+    "globals": [
+      "React"
+    ],
+    "ignore": [
+      "dist/**",
+      ".tmp/**"
+    ],
+    "parserOptions": {
+      "ecmaFeatures": {
+        "jsx": true
+      }
+    }
+  }
+}

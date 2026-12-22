@@ -1,0 +1,33 @@
+# KeeRust
+
+> KeeRust is a local password manager for Linux with GNOME on Wayland, inspired by KeePassX and gpg4usb. It combines a familiar vault interface with the RQDBX format and tools for OpenPGP and SSH.
+
+KeeRust stores secrets in an offline vault. New databases use RQDBX 1.0 (SQLite container with an encrypted directory and separately encrypted records). Selected KeePass KDBX profiles can be opened and edited. The desktop app is Rust + GTK, shipped as a Flatpak (`me.hda.KeeRust`) for x86-64 Linux, GNOME 50 on Wayland, Flatpak 1.16+.
+
+## Install
+
+Download `KeeRust-x86_64.flatpak` and `SHA256SUMS` from GitHub Releases, then verify before install:
+
+```sh
+sha256sum -c SHA256SUMS &&
+  flatpak install --user ./KeeRust-x86_64.flatpak &&
+  flatpak run me.hda.KeeRust
+```
+
+The checksum detects corruption, not publisher identity. Verify where the bundle and checksum came from.
+
+## Key facts
+
+- Version: 0.1.0
+- App ID: me.hda.KeeRust
+- License: GPL-2.0-only OR GPL-3.0-only (combined Linux desktop distribution: GPLv3)
+- Source: https://github.com/solvetony/keerust
+- Releases: https://github.com/solvetony/keerust/releases
+- RQDBX requires a matching `.rqkey` file (not password-encrypted; keep backups separate)
+- Flatpak does not request network access or broad home-directory access
+
+## Optional
+
+- Full site extract: https://keepassx.org/ is not related; this project is https://github.com/solvetony/keerust
+- Longer site extract: /llms-full.txt
+- Product comparison, formats, OpenPGP/SSH and FAQ: use the website pages /compare/, /formats/, /openpgp-ssh/, /faq/

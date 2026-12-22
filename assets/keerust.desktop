@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=KeeRust
+Comment=Manage encrypted password databases
+GenericName=Password Manager
+Keywords=Passwords;Vault;KeePass;
+Exec=keerust --desktop
+Icon=me.hda.KeeRust
+Terminal=false
+Categories=Utility;Security;
+StartupWMClass=me.hda.KeeRust

@@ -1,0 +1,145 @@
+body {
+    margin: 0;
+    font: 14px system-ui;
+    color: #232323;
+    background: #eee
+}
+
+nav,
+[role=toolbar],
+[role=tablist] {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-bottom: 1px solid #bbb
+}
+
+button,
+summary,
+input,
+select {
+    font: inherit;
+    padding: 4px 8px
+}
+
+button,
+summary {
+    background: transparent;
+    border: 1px solid transparent;
+    list-style: none;
+    text-align: left
+}
+
+button:enabled:hover,
+summary:hover,
+[aria-selected=true] {
+    background: #c7e1ff
+}
+
+.popup,
+dialog {
+    padding: 6px;
+    background: #fafafa;
+    border: 1px solid #aaa;
+    box-shadow: 0 3px 8px #0002
+}
+
+.popup {
+    position: absolute;
+    z-index: 1;
+    min-width: 220px
+}
+
+.popup button,
+aside button {
+    display: block;
+    width: 100%
+}
+
+kbd {
+    float: right;
+    margin-left: 20px
+}
+
+section {
+    display: grid;
+    grid-template-columns: 23% 1fr;
+    background: white;
+    min-height: 65vh;
+    align-items: start
+}
+
+aside {
+    border-right: 2px solid #ddd;
+    height: 100%
+}
+
+aside button+button {
+    padding-left: 28px
+}
+
+table {
+    border-collapse: collapse;
+    text-align: left
+}
+
+th,
+td {
+    padding: 4px 8px
+}
+
+th {
+    background: #eee;
+    border: 1px solid #ccc
+}
+
+dialog {
+    top: 6%;
+    width: min(720px, 85vw);
+    max-height: 80vh;
+    overflow: auto
+}
+
+dialog button {
+    border-color: #ccc;
+    margin: 4px
+}
+
+h1 {
+    text-align: center;
+    margin: 20vh auto;
+    color: #666
+}
+
+.welcome {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 72vh;
+    color: #666
+}
+
+fieldset {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 6px;
+    align-items: center;
+    border: none
+}
+
+footer {
+    padding: 6px
+}
+.icon {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+    background: center / contain no-repeat;
+    margin-right: 6px
+}
+
+button:disabled .icon { opacity: .45 }
+h1 .icon { display: block; width: 64px; height: 64px; margin: 0 auto 12px }
+.icon-picker { display: grid; grid-template-columns: repeat(auto-fill, 30px); gap: 5px; padding: 6px }
+.icon-picker .icon { width: 24px; height: 24px; margin: 0 }

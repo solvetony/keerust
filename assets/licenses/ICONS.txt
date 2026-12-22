@@ -1,0 +1,126 @@
+KeeRust artwork credits
+
+The red K key is an original generated logo. The green KeePassX logo was a
+visual reference. The original is not included. Reference credits from
+KeePassX COPYING: Otto Salminen, Miguelito Vieira, Felix Geyer and Tobias
+Tangemann.
+
+KeePassXC SVG files are copied verbatim from
+https://github.com/keepassxreboot/keepassxc/tree/ba978178bff93bec369849239b098b264c97b870/share/icons
+Source paths: application/scalable/actions and database.
+The following attributions follow that revision's COPYING file.
+KeeRust uses its own logo in slot 64. No Apple artwork is included.
+
+Copyright: 2023 Pictogrammers <https://pictogrammers.com/docs/general/about/>
+License: Apache-2.0
+Comment: Some icons are modified to fit KeePassXC design (https://pictogrammers.com/library/mdi/)
+application-exit.svg
+auto-type.svg
+configure.svg
+database-change-key.svg
+database-lock.svg
+dialog-close.svg
+document-close.svg
+document-export.svg
+document-import.svg
+document-new.svg
+document-open-recent.svg
+document-open.svg
+document-properties.svg
+document-save-as.svg
+document-save.svg
+entry-clone.svg
+entry-delete.svg
+entry-edit.svg
+entry-new.svg
+group-delete.svg
+group-edit.svg
+group-new.svg
+keyboard-shortcuts.svg
+password-copy.svg
+password-generator.svg
+system-search.svg
+url-copy.svg
+username-copy.svg
+web.svg
+
+Copyright: none
+License: MIT
+Comment: Taken from https://github.com/icons8/flat-color-icons
+Icons8, https://icons8.com/ (MIT option)
+C00_Password.svg
+C01_Package_Network.svg
+C02_MessageBox_Warning.svg
+C03_Server.svg
+C04_Klipper.svg
+C05_Edu_Languages.svg
+C06_KCMDF.svg
+C08_Socket.svg
+C09_Identity.svg
+C10_Kontact.svg
+C11_Camera.svg
+C12_IRKickFlash.svg
+C13_KGPG_Key3.svg
+C14_Laptop_Power.svg
+C15_Scanner.svg
+C16_Mozilla_Firebird.svg
+C19_Mail_Generic.svg
+C20_Misc.svg
+C21_KOrganizer.svg
+C22_ASCII.svg
+C23_Icons.svg
+C24_Connect_Established.svg
+C25_Folder_Mail.svg
+C28_QuickTime.svg
+C29_KGPG_Term.svg
+C30_Konsole.svg
+C31_FilePrint.svg
+C32_FSView.svg
+C33_Run.svg
+C34_Configure.svg
+C36_Ark.svg
+C39_History.svg
+C40_Mail_Find.svg
+C41_VectorGfx.svg
+C42_KCMMemory.svg
+C43_EditTrash.svg
+C47_KPackage.svg
+C48_Folder.svg
+C49_Folder_Blue_Open.svg
+C50_Folder_Tar.svg
+C55_Thumbnail.svg
+C56_KAddressBook.svg
+C57_View_Text.svg
+C58_KGPG.svg
+C59_Package_Development.svg
+C60_KFM_Home.svg
+C62_Tux.svg
+C63_Feather.svg
+C65_W.svg
+C67_Certificate.svg
+C68_BlackBerry.svg
+
+Copyright: none
+License: CC0
+Comment: Taken from https://github.com/paomedia/small-n-flat
+C07_Kate.svg
+C17_CDROM_Unmount.svg
+C18_Display.svg
+C26_FileSave.svg
+C27_NFS_Unmount.svg
+C35_KRFB.svg
+C38_Samba_Unmount.svg
+C44_KNotes.svg
+C51_Decrypted.svg
+C52_Encrypted.svg
+C54_Signature.svg
+C66_Money.svg
+
+Copyright: 2022 KeePassXC Team <team@keepassxc.org>
+License: MIT
+C37_KPercentage.svg
+C45_Cancel.svg
+C46_Help.svg
+C53_Apply.svg
+C61_Services.svg
+
