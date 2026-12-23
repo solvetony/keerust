@@ -19,6 +19,8 @@ hmac="0.12"
 aes={version="0.8",features=["zeroize"]}
 salsa20={version="0.10",features=["zeroize"]}
 flate2="1"
+png="0.18.1"
+jpeg={package="libjpeg-turbo-rs",version="0.10.2",default-features=false,features=["std"]}
 base64="0.22"
 quick-xml="0.41"
 zeroize="1"

@@ -142,6 +142,13 @@ export function Home () {
           alt='SSH Connection dialog in KeeRust'
           caption='SSH Connection'
         />
+        <Screenshot
+          id='shot-rqkey-hide-home'
+          thumb='/keerust/RqkeyHide-thumb.png'
+          full='/keerust/RqkeyHide.png'
+          alt='RQKey Hide dialog in KeeRust'
+          caption='RQKey Hide'
+        />
       </div>
 
       <p>

@@ -1,6 +1,7 @@
 mod details;
 pub use details::{Details, attachment, details, history_preview, restore_fields};
 mod indexed;
+pub use indexed::rqkey_image;
 pub use indexed::{
     add_entry_at, edit_field_at, edit_fields_at, is_indexed, read_field_at, remove_entry_at,
     rqkey_path, sample_title_at,

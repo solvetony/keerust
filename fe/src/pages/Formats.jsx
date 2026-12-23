@@ -1,4 +1,5 @@
 import { APP } from '../data/release.js'
+import { Screenshot } from '../components/Screenshot.jsx'
 
 export function Formats () {
   return (
@@ -127,6 +128,60 @@ export function Formats () {
           backups before relying on them.
         </li>
       </ol>
+
+      <h2 id='rqkey-hide'>RQKey Hide (Tools)</h2>
+      <p>
+        <strong>Tools {'>'} RQKey Hide</strong> stores an <code>.rqkey</code> in the image data
+        of a PNG or JPEG copy. To unlock, select that image with <strong>Choose RQKEY</strong>{' '}
+        instead of the <code>.rqkey</code> file.
+      </p>
+      <ol>
+        <li>
+          Open <strong>Tools {'>'} RQKey Hide</strong>.
+        </li>
+        <li>
+          Choose a PNG, JPG, or JPEG cover image and the matching <code>.rqkey</code>.
+        </li>
+        <li>
+          Pick a folder or save beside the original. The dialog previews the image, checks the
+          key format, and shows capacity. KeeRust verifies the copy before saving and never
+          overwrites an existing file.
+        </li>
+      </ol>
+      <Screenshot
+        id='shot-rqkey-hide'
+        thumb='/keerust/RqkeyHide-thumb.png'
+        full='/keerust/RqkeyHide.png'
+        alt='RQKey Hide dialog in KeeRust'
+        caption='RQKey Hide (Tools) - click the image to enlarge'
+      />
+      <div class='notice'>
+        <strong>This is not encryption.</strong> The key is carried by low-order PNG pixel bits
+        or JPEG frequency coefficients. Someone with the image can extract the key. Resizing,
+        editing, or JPEG recompression can destroy it. Keep a separate protected{' '}
+        <code>.rqkey</code> backup. <strong>Verify image</strong> checks a copy without
+        exporting the key.
+      </div>
+      <h3 id='hide-rqkey-hide'>Hide RQKey Hide from Tools</h3>
+      <p>
+        To remove the <strong>RQKey Hide</strong> menu item (for example on a shared machine):
+      </p>
+      <ol>
+        <li>
+          Open <strong>Tools {'>'} Settings</strong>.
+        </li>
+        <li>
+          Go to the <strong>Tools</strong> tab.
+        </li>
+        <li>
+          Check <strong>Hide RQKey Hide from Tools</strong>.
+        </li>
+      </ol>
+      <p class='muted small'>
+        That only hides the shortcut. Existing image copies still unlock with{' '}
+        <strong>Choose RQKEY</strong>. <code>.rqkey</code> backups and vault data are unchanged.
+        Clear the checkbox to show the tool again.
+      </p>
     </article>
   )
 }

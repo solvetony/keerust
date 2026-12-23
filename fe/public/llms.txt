@@ -30,4 +30,4 @@ The checksum detects corruption, not publisher identity. Verify where the bundle
 
 - Full site extract: https://keepassx.org/ is not related; this project is https://github.com/solvetony/keerust
 - Longer site extract: /llms-full.txt
-- Product comparison, formats, OpenPGP/SSH and FAQ: use the website pages /compare/, /formats/, /openpgp-ssh/, /faq/
+- Product comparison, formats, OpenPGP/SSH and FAQ: use the website pages /compare/, /formats/, /tools/, /faq/

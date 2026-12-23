@@ -15,6 +15,7 @@ fn apply(text: &str, settings: &mut Settings) -> Result<()> {
                 ("General", "SearchOnEnter") => settings.search_enter = value == "true",
                 ("General", "HideIntentAIOps") => settings.hide_intentaiops = value == "true",
                 ("General", "HideGpgMaster") => settings.hide_gpg_master = value == "true",
+                ("General", "HideRqkeyHide") => settings.hide_rqkey_hide = value == "true",
                 ("General", "GpgLimitMB") => {
                     if let Ok(n @ 1..=vault::MAX_MB) = value.parse() {
                         settings.gpg_limit_mb = n;
@@ -91,12 +92,13 @@ pub(super) fn save(path: &Path, settings: &Settings) -> Result<()> {
     let mut tmp = tempfile::NamedTempFile::new_in(dir)?;
     writeln!(
         tmp,
-        "[General]\nShowToolbar={}\nSearchOnEnter={}\nAutoTypeInitialTab={}\nHideIntentAIOps={}\nHideGpgMaster={}\nGpgLimitMB={}\nShowGroupColumn={}\nBackupUpgrade={}\nKeyDelay={}\n[security]\nLockOnRemoval={}\nSessionMinutes={}\nRevealSeconds={}\nclearclipboardtimeout={}\nlockdatabaseidle=true\nlockdatabaseidlesec={}",
+        "[General]\nShowToolbar={}\nSearchOnEnter={}\nAutoTypeInitialTab={}\nHideIntentAIOps={}\nHideGpgMaster={}\nHideRqkeyHide={}\nGpgLimitMB={}\nShowGroupColumn={}\nBackupUpgrade={}\nKeyDelay={}\n[security]\nLockOnRemoval={}\nSessionMinutes={}\nRevealSeconds={}\nclearclipboardtimeout={}\nlockdatabaseidle=true\nlockdatabaseidlesec={}",
         settings.toolbar,
         settings.search_enter,
         settings.autotype_tab,
         settings.hide_intentaiops,
         settings.hide_gpg_master,
+        settings.hide_rqkey_hide,
         settings.gpg_limit_mb,
         settings.show_group,
         settings.backup_upgrade,
@@ -163,6 +165,7 @@ fn import_only_supported_settings() -> Result<()> {
     settings.reveal_seconds = 12;
     settings.autotype_tab = true;
     assert!(!settings.hide_intentaiops && !settings.hide_gpg_master);
+    assert!(!settings.hide_rqkey_hide);
     settings.hide_intentaiops = true;
     save(&path, &settings)?;
     assert!(!std::fs::read_to_string(&path)?.contains("private"));
@@ -186,11 +189,14 @@ fn import_only_supported_settings() -> Result<()> {
     );
     assert!(restored.autotype_tab);
     assert!(restored.hide_intentaiops && !restored.hide_gpg_master);
+    assert!(!restored.hide_rqkey_hide);
     restored.hide_intentaiops = false;
     restored.hide_gpg_master = true;
+    restored.hide_rqkey_hide = true;
     save(&path, &restored)?;
     load(&path, &mut settings)?;
     assert!(!settings.hide_intentaiops && settings.hide_gpg_master);
+    assert!(settings.hide_rqkey_hide);
     assert_eq!((restored.timeout, restored.idle), (20, 60));
     assert!(apply("[security]\nclearclipboard=false\nclearclipboardtimeout=300\nlockdatabaseidle=false\nlockdatabaseidlesec=0",&mut restored).is_err());
     assert_eq!((restored.timeout, restored.idle), (20, 60));

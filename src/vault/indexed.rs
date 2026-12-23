@@ -6,6 +6,7 @@ use rusqlite::{Connection, OpenFlags, params};
 use std::io::Cursor;
 
 mod hybrid;
+pub mod rqkey_image;
 mod xml;
 const MAGIC: &[u8] = b"RQDBX\x01\x00E";
 

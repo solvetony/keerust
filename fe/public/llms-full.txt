@@ -87,4 +87,4 @@ No KeePassXC-Browser. IntentAIOps is not a system SSH agent. Shared vaults: use 
 
 ## Site routes (this website)
 
-/ · /features/ · /install/ · /compare/ · /formats/ · /openpgp-ssh/ · /faq/ · /source/ · /llms.txt
+/ · /features/ · /install/ · /compare/ · /formats/ · /tools/ · /faq/ · /source/ · /llms.txt

@@ -2,6 +2,7 @@ mod browser;
 pub(super) mod gpg_master;
 mod guide;
 mod keyboard;
+pub(super) mod rqkey_hide;
 use super::{Credentials, Database, Settings, clipboard, yubikey};
 use anyhow::{Result, ensure};
 use dioxus::{
@@ -34,6 +35,7 @@ unsafe extern "C" {
     fn gtk_button_set_image(button: Widget, image: Widget);
     fn gtk_button_set_always_show_image(button: Widget, always: i32);
     fn gtk_image_new_from_pixbuf(pixbuf: Widget) -> Widget;
+    fn gtk_image_set_from_pixbuf(image: Widget, pixbuf: Widget);
     fn g_memory_input_stream_new_from_data(
         data: *const u8,
         length: isize,
@@ -224,6 +226,11 @@ unsafe extern "C" {
         cancel: Text,
     ) -> Widget;
     fn gtk_file_chooser_set_current_name(dialog: Widget, name: Text);
+    fn gtk_file_chooser_set_current_folder(dialog: Widget, folder: Text) -> i32;
+    fn gtk_file_filter_new() -> Widget;
+    fn gtk_file_filter_set_name(filter: Widget, name: Text);
+    fn gtk_file_filter_add_pattern(filter: Widget, pattern: Text);
+    fn gtk_file_chooser_add_filter(dialog: Widget, filter: Widget);
     fn gtk_native_dialog_run(dialog: Widget) -> i32;
     fn gtk_native_dialog_hide(dialog: Widget);
     fn g_signal_handler_disconnect(instance: Widget, id: u64);
@@ -266,15 +273,15 @@ unsafe extern "C" {
     ) -> Widget;
 }
 
-fn pixbuf(bytes: &'static [u8], size: i32) -> Result<Widget> {
-    // SAFETY: Static icon bytes outlive the borrowing GIO stream.
+fn pixbuf(bytes: &[u8], size: i32) -> Result<Widget> {
+    // SAFETY: The bytes outlive the synchronous read and the stream is released here.
     unsafe {
         let stream =
             g_memory_input_stream_new_from_data(bytes.as_ptr(), bytes.len() as isize, None);
         let pixbuf =
             gdk_pixbuf_new_from_stream_at_scale(stream, size, size, 1, null_mut(), null_mut());
         g_object_unref(stream);
-        ensure!(!pixbuf.is_null(), "Cannot load bundled icon");
+        ensure!(!pixbuf.is_null(), "Cannot load image preview or icon");
         Ok(pixbuf)
     }
 }
@@ -571,11 +578,25 @@ pub fn file(new: bool, caption: &CStr, default: &CStr) -> Result<Option<PathBuf>
 }
 
 fn choose_path(action: i32, caption: &CStr, default: &CStr) -> Result<Option<PathBuf>> {
+    pick_path(null_mut(), action, caption, default, None, None)
+}
+
+fn pick_path(
+    parent: Widget,
+    action: i32,
+    caption: &CStr,
+    default: &CStr,
+    folder: Option<&Path>,
+    filter: Option<(&CStr, &[&CStr])>,
+) -> Result<Option<PathBuf>> {
+    let folder = folder
+        .map(|path| CString::new(path.as_os_str().as_bytes()))
+        .transpose()?;
     // SAFETY: The native dialog stays live until the owned filename is copied and freed.
     unsafe {
         let dialog = gtk_file_chooser_native_new(
             caption.as_ptr(),
-            null_mut(),
+            parent,
             action,
             match action {
                 1 => c"Save",
@@ -589,6 +610,21 @@ fn choose_path(action: i32, caption: &CStr, default: &CStr) -> Result<Option<Pat
             gtk_file_chooser_set_current_name(dialog, default.as_ptr());
         } else {
             gtk_file_chooser_set_show_hidden(dialog, 1);
+        }
+        if let Some(folder) = folder {
+            gtk_file_chooser_set_current_folder(dialog, folder.as_ptr());
+        }
+        if let Some((name, patterns)) = filter {
+            let filter = gtk_file_filter_new();
+            gtk_file_filter_set_name(filter, name.as_ptr());
+            for pattern in patterns {
+                gtk_file_filter_add_pattern(filter, pattern.as_ptr());
+            }
+            gtk_file_chooser_add_filter(dialog, filter);
+            let all = gtk_file_filter_new();
+            gtk_file_filter_set_name(all, c"All files".as_ptr());
+            gtk_file_filter_add_pattern(all, c"*".as_ptr());
+            gtk_file_chooser_add_filter(dialog, all);
         }
         let mut path = None;
         if run_dialog(dialog, true) == -3 {
@@ -1748,6 +1784,7 @@ const MENUS: &[(&str, &[&str])] = &[
     (
         "Tools",
         &[
+            "RqkeyHide",
             "GpgMaster",
             "IntentAIOps (SSH Connection)",
             "LockDatabases",
@@ -1787,6 +1824,7 @@ fn available(id: &str, db: Option<&Database>, selected: bool) -> bool {
         | "MemoryProtection"
         | "Import KeePassX settings…"
         | "ClearClipboard"
+        | "RqkeyHide"
         | "Auto-Type test"
         | "Shortcut test" => true,
         "ImportKeePass1" | "RepairDatabase" => true,
@@ -2085,6 +2123,7 @@ pub fn main_window(
             for &id in items {
                 if (id == "IntentAIOps (SSH Connection)" && settings.hide_intentaiops)
                     || (id == "GpgMaster" && settings.hide_gpg_master)
+                    || (id == "RqkeyHide" && settings.hide_rqkey_hide)
                 {
                     continue;
                 }

@@ -66,6 +66,7 @@ pub fn label(id: &str) -> &'static str {
         "EntryOpenUrl" => "Open URL",
         "LockDatabases" => "Lock databases",
         "GpgMaster" => "GPG Master",
+        "RqkeyHide" => "RQKey Hide",
         "IntentAIOps (SSH Connection)" => "IntentAIOps (SSH Connection)",
         "EntryCopyTitle" => "Title",
         "EntryCopyURL" => "URL",
@@ -532,6 +533,7 @@ fn pages(id: &str, slots: &[(u8, String)], draft: &Zeroizing<String>) -> Element
             details { summary { "Tools" }
                 label { input { r#type: "checkbox" } "Hide IntentAIOps from Tools" }
                 label { input { r#type: "checkbox" } "Hide GPG Master from Tools" }
+                label { input { r#type: "checkbox" } "Hide RQKey Hide from Tools" }
             }
             details { summary { "File Limits" }
                 for (name, limit) in crate::vault::FILE_TYPES.iter().zip(crate::vault::DEFAULT_LIMITS) {

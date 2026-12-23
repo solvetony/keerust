@@ -89,22 +89,18 @@ fn external(f: &Factors) -> Result<SignedSecretKey> {
     let path = f
         .rqkey
         .as_deref()
-        .context("Select the required external .rqkey file")?;
-    let mut file = std::fs::File::open(path)
-        .with_context(|| format!("Cannot open external key {}", path.display()))?;
-    let meta = file.metadata()?;
-    ensure!(
-        meta.is_file() && (1..=MAX_PART as u64).contains(&meta.len()),
-        "Invalid .rqkey file size"
-    );
-    let mut raw = Locked::<MAX_PART>::new()?;
-    let bytes = &mut raw[..meta.len() as usize];
-    file.read_exact(bytes)?;
-    ensure!(
-        file.read(&mut [0])? == 0,
-        "External key changed while reading"
-    );
-    let mut keys = SignedSecretKey::from_bytes_many(&bytes[..])?;
+        .context("Select the required .rqkey file or an image containing it")?;
+    let (raw, len) = rqkey_image::read_key(path)
+        .with_context(|| format!("Cannot read external key {}", path.display()))?;
+    parse_key(&raw[..len])
+}
+
+pub(super) fn check_key(bytes: &[u8]) -> Result<()> {
+    validate(&parse_key(bytes)?)
+}
+
+fn parse_key(bytes: &[u8]) -> Result<SignedSecretKey> {
+    let mut keys = SignedSecretKey::from_bytes_many(bytes)?;
     let key = keys.next().context("Missing external key")??;
     ensure!(keys.next().is_none(), "Unexpected additional key");
     Ok(key)

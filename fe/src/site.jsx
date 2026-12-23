@@ -7,7 +7,7 @@ import { Features } from './pages/Features.jsx'
 import { Install } from './pages/Install.jsx'
 import { Compare } from './pages/Compare.jsx'
 import { Formats } from './pages/Formats.jsx'
-import { OpenPgpSsh } from './pages/OpenPgpSsh.jsx'
+import { Tools } from './pages/Tools.jsx'
 import { Faq } from './pages/Faq.jsx'
 import { Source } from './pages/Source.jsx'
 
@@ -60,12 +60,12 @@ export const PAGES = [
     rail: false
   },
   {
-    route: '/openpgp-ssh/',
-    file: 'openpgp-ssh/index.html',
+    route: '/tools/',
+    file: 'tools/index.html',
     base: '../',
-    title: 'OpenPGP and SSH - KeeRust Password Manager',
-    description: 'GPG Master and IntentAIOps (SSH Connection) in KeeRust.',
-    Component: OpenPgpSsh,
+    title: 'Tools - KeeRust Password Manager',
+    description: 'GPG Master, IntentAIOps SSH Connection, and RQKey Hide tools in KeeRust.',
+    Component: Tools,
     rail: false
   },
   {

@@ -43,6 +43,7 @@ pub fn action(id: &str) -> Option<&'static [u8]> {
         "EntryOpenUrl" => include_bytes!("../assets/icons/actions/web.svg"),
         "Settings" => include_bytes!("../assets/icons/actions/configure.svg"),
         "GpgMaster" => DATABASE[0],
+        "RqkeyHide" => DATABASE[55],
         "IntentAIOps (SSH Connection)" => DATABASE[30],
         "Generator" => include_bytes!("../assets/icons/actions/password-generator.svg"),
         "Auto-Type test" | "EntryAutoType" | "Type keerust" | "keerust → Tab → sample" => {

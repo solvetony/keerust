@@ -43,6 +43,12 @@ The checksum detects corruption, not publisher identity. Verify where the bundle
 |---|---|
 | ![GPG Master](fe/public/keerust/gpg_master.png) | ![SSH Connection](fe/public/keerust/ssh_connection.jpg) |
 
+| RQKey Hide |
+|---|
+| ![RQKey Hide](fe/public/keerust/RqkeyHide.png) |
+
+Images also live in [`fe/public/keerust/`](fe/public/keerust/) on the project site.
+
 ## KeePassX vs KeePassXC vs KeeRust
 
 | | [KeePassX 2.x](https://github.com/keepassx/keepassx) | [KeePassXC](https://keepassxc.org/docs/) | KeeRust |
@@ -95,6 +101,16 @@ RQDBX uses two hybrid public-key pairs to protect the vault's root key: **ML-KEM
 2. Back up the new vault and its matching `.rqkey`. Close the vault, then move the key to separate protected storage. Do not sync or archive both files together by default.
 3. Reopen using **Choose RQKEY** and the original unlock factors. Keep the exact original key file and YubiKey slot if you used them. Test recovery from the backups before relying on them.
 
+### Hide an RQKey in an image
+
+Open **Tools > RQKey Hide**, choose a PNG, JPG, or JPEG cover image and the matching `.rqkey`, then pick a folder or save beside the original. The dialog previews the image, checks the key format, and shows whether the image has enough capacity. Larger or more detailed images work better, especially for JPEG. Edit the output filename if you like. KeeRust verifies the copy before saving it and never overwrites an existing file. In Flatpak, select the original's folder to grant permission to save beside it.
+
+To hide the **RQKey Hide** menu item on a shared machine, enable **Tools > Settings > Tools > Hide RQKey Hide from Tools**. That only hides the shortcut; existing image copies still unlock with **Choose RQKEY**, and `.rqkey` backups are unchanged.
+
+When unlocking, use **Choose RQKEY** to select the image copy in place of the `.rqkey`. KeeRust reads the key into memory; it does not write out an extracted key file. The other unlock factors are still required.
+
+The key is carried by low-order PNG pixel bits or by JPEG frequency coefficients, not by image metadata. Removing metadata alone does not remove it if the image data remains unchanged. The new copy may omit metadata such as color profiles. **This is not encryption.** Someone with the image can extract the key. Resizing, editing, or JPEG recompression can destroy it. Keep a separate protected `.rqkey` backup and use **Verify image** to check a copy without exporting the key. Verification does not tell you whether the key matches a particular database.
+
 ## OpenPGP and SSH
 
 | Tool | What it does |
@@ -140,6 +156,7 @@ Open **Tools > Settings**. The table uses the names of the tabs and buttons in t
 | Where | What it controls |
 |---|---|
 | **Tools > Hide GPG Master from Tools** | Hides the menu shortcut for managing OpenPGP keys and encrypting or signing messages. It does not delete keys or prevent opening GPG key entries. |
+| **Tools > Hide RQKey Hide from Tools** | Hides the **RQKey Hide** shortcut that hides an `.rqkey` in a PNG or JPEG image copy. It does not remove existing image copies or change unlock. |
 | **Tools > Hide IntentAIOps from Tools** | Blocks new launches of the SSH integration. See [Turn off IntentAIOps](#turn-off-intentaiops). |
 | **Permissions > Reset** | Ends shared desktop access, forgets KeeRust's saved approval tokens and releases USB access. Actions can still ask for access when needed. **Request access** turns automatic setup back on; **Release USB** releases the current device. |
 | **Auto-Type** | Turn off **Press Tab before Auto-Type** to start in the focused field (the default). Adjust the delay between keys for slow apps. To avoid simulated typing, don't use Auto-Type and decline keyboard access when asked. |

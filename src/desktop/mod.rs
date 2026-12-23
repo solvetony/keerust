@@ -946,6 +946,7 @@ struct Settings {
     autotype_tab: bool,
     hide_intentaiops: bool,
     hide_gpg_master: bool,
+    hide_rqkey_hide: bool,
     timeout: u32,
     idle: u32,
     key_delay: u16,
@@ -967,6 +968,7 @@ impl Default for Settings {
             autotype_tab: false,
             hide_intentaiops: false,
             hide_gpg_master: false,
+            hide_rqkey_hide: false,
             timeout: 10,
             idle: 300,
             key_delay: 0,
@@ -1399,6 +1401,11 @@ pub(super) fn run(mode: Option<String>) -> Result<()> {
                     gtk::info("IntentAIOps SSH", &error.to_string())?;
                 }
             }
+            "RqkeyHide" => {
+                if let Err(error) = gtk::rqkey_hide::run(&window) {
+                    gtk::info("RQKey Hide", &format!("{error:#}"))?;
+                }
+            }
             "GpgMaster" | "EntryEdit"
                 if action == "GpgMaster"
                     || opened
@@ -1713,17 +1720,38 @@ fn worker_rqkey_locations() -> Result<()> {
         .join(std::ffi::OsStr::from_bytes(b"moved \xff.rqkey"));
     std::fs::rename(adjacent, &moved)?;
     assert!(open(b"masterpw\n", false).is_err());
-    let mut pass = vault::Locked::new()?;
-    pass[..8].copy_from_slice(b"masterpw");
-    let input = encode(
-        Credentials {
-            password: Some((pass, 8)),
-            rqkey: Some(moved),
-            ..Default::default()
-        },
-        "",
+    let cover = dir.path().join("cover.jpg");
+    let texture: Vec<u8> = (0..1024_u32 * 1024)
+        .scan(1_u32, |state, _| {
+            *state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            Some((*state >> 24) as u8)
+        })
+        .collect();
+    std::fs::write(
+        &cover,
+        jpeg::compress(
+            &texture,
+            1024,
+            1024,
+            jpeg::PixelFormat::Grayscale,
+            92,
+            jpeg::Subsampling::S444,
+        )?,
     )?;
-    open(&input.bytes[..input.len], true)?;
+    let hidden = vault::rqkey_image::embed(&cover, &moved, dir.path(), "hidden.jpg")?;
+    for key in [moved, hidden] {
+        let mut pass = vault::Locked::new()?;
+        pass[..8].copy_from_slice(b"masterpw");
+        let input = encode(
+            Credentials {
+                password: Some((pass, 8)),
+                rqkey: Some(key),
+                ..Default::default()
+            },
+            "",
+        )?;
+        open(&input.bytes[..input.len], true)?;
+    }
     Ok(())
 }
 

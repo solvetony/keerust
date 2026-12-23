@@ -94,7 +94,7 @@ export function Features () {
         </li>
       </ul>
       <p>
-        Details: <a href={to('/openpgp-ssh/')}>OpenPGP and SSH</a>.
+        Details: <a href={to('/tools/')}>Tools</a>.
       </p>
 
       <h2>Why this stack</h2>

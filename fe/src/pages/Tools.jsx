@@ -2,14 +2,14 @@ import { APP } from '../data/release.js'
 import { to } from '../links.js'
 import { Screenshot } from '../components/Screenshot.jsx'
 
-export function OpenPgpSsh () {
+export function Tools () {
   return (
     <article>
-      <h1>OpenPGP and SSH</h1>
+      <h1>Tools</h1>
       <p class='page-intro'>
-        Beyond the vault, KeeRust ships two desktop tools: <strong>GPG Master</strong> for
-        OpenPGP work and <strong>IntentAIOps (SSH Connection)</strong> for host profiles used
-        with your system SSH client. You can hide or turn off either tool from Settings.
+        KeeRust desktop tools: <strong>GPG Master</strong> (OpenPGP),{' '}
+        <strong>IntentAIOps (SSH Connection)</strong>, and <strong>RQKey Hide</strong>. Each can
+        be hidden from the Tools menu in Settings.
       </p>
 
       <h2 id='openpgp'>OpenPGP</h2>
@@ -52,8 +52,8 @@ export function OpenPgpSsh () {
           <code>OpenPGP Public Key</code>: public key on the entry
         </li>
         <li>
-          <code>OpenPGP Private Key</code>: private key on the entry (treated as a secret;
-          not shown in previews)
+          <code>OpenPGP Private Key</code>: private key on the entry (treated as a secret; not
+          shown in previews)
         </li>
       </ul>
       <p>
@@ -61,7 +61,7 @@ export function OpenPgpSsh () {
         database. Back up the vault (and, for RQDBX, the matching <code>.rqkey</code>) the same
         way you back up passwords. Deleting a GPG key entry removes those key fields from the
         database. Hiding GPG Master does not delete keys (see{' '}
-        <a href='#hide-tools'>Hide or turn off tools</a>).
+        <a href='#hide-tools'>Hide tools</a>).
       </p>
       <div class='notice'>
         <strong>Separate from RQDBX root keys.</strong> RQDBX also uses an OpenPGP-style hybrid
@@ -86,7 +86,7 @@ export function OpenPgpSsh () {
       <p>
         <a href='https://intentaiops.top/'>IntentAIOps</a> itself turns natural-language tasks
         for Linux, FreeBSD, macOS, Windows and Kubernetes into plans you review and approve
-        before execution. KeeRust <strong>does not run IntentAIOps tasks</strong>: it only
+        before execution. KeeRust <strong>does not run IntentAIOps tasks</strong>. It only
         supplies connection helpers from the vault.
       </p>
       <ul>
@@ -117,11 +117,46 @@ export function OpenPgpSsh () {
         caption='SSH Connection: click the image to enlarge'
       />
 
-      <h2 id='hide-tools'>Hide or turn off tools</h2>
+      <h2 id='rqkey-hide'>RQKey Hide</h2>
       <p>
-        Both shortcuts live under{' '}
-        <strong>Tools {'>'} Settings {'>'} Tools</strong>. Each has its own checkbox. Turning
-        one off does not affect the other.
+        <strong>Tools {'>'} RQKey Hide</strong> stores an <code>.rqkey</code> in the image data
+        of a PNG or JPEG copy. To unlock, select that image with <strong>Choose RQKEY</strong>{' '}
+        instead of the <code>.rqkey</code> file.
+      </p>
+      <ol>
+        <li>
+          Open <strong>Tools {'>'} RQKey Hide</strong>.
+        </li>
+        <li>
+          Choose a PNG, JPG, or JPEG cover image and the matching <code>.rqkey</code>.
+        </li>
+        <li>
+          Pick a folder or save beside the original. The dialog previews the image, checks the
+          key format, and shows capacity. KeeRust verifies the copy before saving and never
+          overwrites an existing file.
+        </li>
+      </ol>
+      <Screenshot
+        id='shot-rqkey-hide'
+        thumb='/keerust/RqkeyHide-thumb.png'
+        full='/keerust/RqkeyHide.png'
+        alt='RQKey Hide dialog in KeeRust'
+        caption='RQKey Hide: click the image to enlarge'
+      />
+      <div class='notice'>
+        <strong>This is not encryption.</strong> The key is carried by low-order PNG pixel bits
+        or JPEG frequency coefficients. Someone with the image can extract the key. Resizing,
+        editing, or JPEG recompression can destroy it. Keep a separate protected{' '}
+        <code>.rqkey</code> backup. <strong>Verify image</strong> checks a copy without
+        exporting the key. See also{' '}
+        <a href={to('/formats/#rqkey-hide')}>Formats</a>.
+      </div>
+
+      <h2 id='hide-tools'>Hide tools</h2>
+      <p>
+        All shortcuts live under <strong>Tools {'>'} Settings {'>'} Tools</strong>. Each has its
+        own checkbox. Turning one off does not affect the others. None of these options delete
+        vault data.
       </p>
 
       <h3 id='hide-gpg-master'>Hide GPG Master</h3>
@@ -157,7 +192,7 @@ export function OpenPgpSsh () {
             <td>Encrypt/sign workflows from GPG Master are not offered from Tools.</td>
             <td>
               Stored <code>OpenPGP Public Key</code> and <code>OpenPGP Private Key</code>{' '}
-              fields are <strong>not</strong> deleted. IntentAIOps is unaffected.
+              fields are <strong>not</strong> deleted. IntentAIOps and RQKey Hide are unaffected.
             </td>
           </tr>
         </tbody>
@@ -193,7 +228,8 @@ export function OpenPgpSsh () {
               Permissions shows the SSH receiver as <strong>Hidden</strong>.
             </td>
             <td>
-              Vault access, normal Auto-Type, GPG Master and YubiKey access are unaffected.
+              Vault access, normal Auto-Type, GPG Master, RQKey Hide and YubiKey access are
+              unaffected.
             </td>
           </tr>
           <tr>
@@ -207,15 +243,53 @@ export function OpenPgpSsh () {
       </table>
       <p class='muted small'>
         To revoke the Flatpak grant as well, see{' '}
-        <a href={`${APP.repo}/tree/main/integrations`}>
-          Restrict the SSH directory
-        </a>{' '}
-        in the integrations guide.
+        <a href={`${APP.repo}/tree/main/integrations`}>Restrict the SSH directory</a> in the
+        integrations guide.
       </p>
 
-      <h3 id='hide-both'>Hide both at once</h3>
+      <h3 id='hide-rqkey-hide'>Hide RQKey Hide</h3>
+      <ol>
+        <li>
+          Open <strong>Tools</strong> {'>'} <strong>Settings</strong>.
+        </li>
+        <li>
+          Go to the <strong>Tools</strong> tab.
+        </li>
+        <li>
+          Check <strong>Hide RQKey Hide from Tools</strong>.
+        </li>
+      </ol>
+      <table>
+        <thead>
+          <tr>
+            <th>What changes</th>
+            <th>What stays the same</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              The <strong>RQKey Hide</strong> menu shortcut is hidden. You cannot open that
+              dialog from Tools.
+            </td>
+            <td>
+              Existing image copies still unlock with <strong>Choose RQKEY</strong>.{' '}
+              <code>.rqkey</code> backups and vault data are unchanged.
+            </td>
+          </tr>
+          <tr>
+            <td>New hides of an <code>.rqkey</code> into a PNG/JPEG are not offered from Tools.</td>
+            <td>
+              GPG Master and IntentAIOps are unaffected. Clear the checkbox to show the tool
+              again.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 id='hide-both'>Hide all three</h3>
       <p>
-        Check both boxes on the same <strong>Tools</strong> tab:
+        Check all three boxes on the same <strong>Tools</strong> tab:
       </p>
       <ul>
         <li>
@@ -224,10 +298,14 @@ export function OpenPgpSsh () {
         <li>
           <strong>Hide IntentAIOps from Tools</strong>
         </li>
+        <li>
+          <strong>Hide RQKey Hide from Tools</strong>
+        </li>
       </ul>
       <p>
-        Neither option deletes vault data. GPG keys stay in the database; SSH host profiles and
-        any installed receiver stay as they are. Clear the checkboxes to show the tools again.
+        None of these options delete vault data. GPG keys stay in the database; SSH host
+        profiles and any installed receiver stay as they are; existing RQKey image copies still
+        work with <strong>Choose RQKEY</strong>. Clear the checkboxes to show the tools again.
       </p>
     </article>
   )

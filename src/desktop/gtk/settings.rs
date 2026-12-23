@@ -68,6 +68,10 @@ pub(crate) fn settings(settings: &Settings) -> Result<Option<Settings>> {
             gtk_check_button_new_with_label(c"Hide GPG Master from Tools".as_ptr());
         gtk_toggle_button_set_active(hide_gpg_master, settings.hide_gpg_master.into());
         gtk_box_pack_start(tools, hide_gpg_master, 0, 0, 0);
+        let hide_rqkey_hide =
+            gtk_check_button_new_with_label(c"Hide RQKey Hide from Tools".as_ptr());
+        gtk_toggle_button_set_active(hide_rqkey_hide, settings.hide_rqkey_hide.into());
+        gtk_box_pack_start(tools, hide_rqkey_hide, 0, 0, 0);
         let autotype_tab = gtk_check_button_new_with_label(c"Press Tab before Auto-Type".as_ptr());
         gtk_toggle_button_set_active(autotype_tab, settings.autotype_tab.into());
         gtk_box_pack_start(typing, autotype_tab, 0, 0, 0);
@@ -183,6 +187,10 @@ pub(crate) fn settings(settings: &Settings) -> Result<Option<Settings>> {
                                 hide_gpg_master,
                                 defaults.hide_gpg_master.into(),
                             );
+                            gtk_toggle_button_set_active(
+                                hide_rqkey_hide,
+                                defaults.hide_rqkey_hide.into(),
+                            );
                         }
                         6 => {
                             for (entry, limit) in entries
@@ -232,6 +240,7 @@ pub(crate) fn settings(settings: &Settings) -> Result<Option<Settings>> {
                 autotype_tab: gtk_toggle_button_get_active(autotype_tab) != 0,
                 hide_intentaiops: gtk_toggle_button_get_active(hide_intentaiops) != 0,
                 hide_gpg_master: gtk_toggle_button_get_active(hide_gpg_master) != 0,
+                hide_rqkey_hide: gtk_toggle_button_get_active(hide_rqkey_hide) != 0,
                 timeout: gtk_spin_button_get_value_as_int(seconds) as u32,
                 idle: gtk_spin_button_get_value_as_int(lock) as u32,
                 length: gtk_spin_button_get_value_as_int(length) as usize,

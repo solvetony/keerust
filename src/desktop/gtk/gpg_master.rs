@@ -42,6 +42,15 @@ fn wait_for_vault(
     ready: &mut dyn FnMut() -> Result<bool>,
     message: &str,
 ) -> Result<bool> {
+    wait_for_operation(parent, c"OpenPGP vault operation", ready, message)
+}
+
+pub(super) fn wait_for_operation(
+    parent: Widget,
+    title: &CStr,
+    ready: &mut dyn FnMut() -> Result<bool>,
+    message: &str,
+) -> Result<bool> {
     struct Poll<'a> {
         dialog: Widget,
         bar: Widget,
@@ -69,7 +78,7 @@ fn wait_for_vault(
     // SAFETY: The dialog owns its widgets, and the timer only borrows Poll during run_dialog.
     unsafe {
         let dialog = Dialog(gtk_dialog_new());
-        gtk_window_set_title(dialog.0, c"OpenPGP vault operation".as_ptr());
+        gtk_window_set_title(dialog.0, title.as_ptr());
         gtk_window_set_transient_for(dialog.0, parent);
         let area = gtk_dialog_get_content_area(dialog.0);
         gtk_container_set_border_width(area, 16);
@@ -91,7 +100,7 @@ fn wait_for_vault(
         let response = loop {
             match run_dialog(dialog.0, false) {
                 response @ (1 | -21) => break response, // Saved/failed, or idle lock requested.
-                _ => gtk_label_set_text(label, c"Wait for the vault operation to finish.".as_ptr()),
+                _ => gtk_label_set_text(label, c"Wait for the operation to finish.".as_ptr()),
             }
         };
         g_source_remove(source);

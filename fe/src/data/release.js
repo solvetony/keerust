@@ -45,7 +45,7 @@ export const NAV = [
   { path: '/install/', label: 'Install' },
   { path: '/compare/', label: 'Compare' },
   { path: '/formats/', label: 'Formats' },
-  { path: '/openpgp-ssh/', label: 'OpenPGP and SSH' },
+  { path: '/tools/', label: 'Tools' },
   { path: '/faq/', label: 'FAQ' },
   { path: '/source/', label: 'Source' }
 ]

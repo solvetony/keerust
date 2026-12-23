@@ -88,6 +88,16 @@ fn rqkey_is_required_and_can_move() -> Result<()> {
     assert!(inspect(&data, &mut f).is_err());
     f.rqkey = Some(moved);
     assert_eq!(inspect(&data, &mut f)?, expected);
+
+    let cover = dir.path().join("cover.png");
+    fs::write(&cover, include_bytes!("../assets/icons/keerust.png"))?;
+    f.rqkey = Some(rqkey_image::embed(
+        &cover,
+        f.rqkey.as_deref().unwrap(),
+        dir.path(),
+        "hidden.png",
+    )?);
+    assert_eq!(inspect(&data, &mut f)?, expected);
     Ok(())
 }
 

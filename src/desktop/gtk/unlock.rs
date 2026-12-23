@@ -171,7 +171,7 @@ pub(in crate::desktop) fn master_dialog<T>(
             let text = if adjacent.is_file() {
                 format!("Required key: {key_name} (same folder)")
             } else {
-                format!("Missing key: {key_name}. Choose its location.")
+                "Missing key: Choose .rqkey file or an image".to_owned()
             };
             let selected = label(&text)?;
             gtk_label_set_ellipsize(selected, 2);
@@ -313,12 +313,12 @@ pub(in crate::desktop) fn master_dialog<T>(
             match run_dialog(dialog.0, false) {
                 5 => {
                     if let Some(selected) = rqkey_label
-                        && let Some(candidate) = super::file(false, c"Choose RQKEY file", c"")?
+                        && let Some(candidate) = super::rqkey_hide::choose_key(dialog.0, true)?
                     {
                         if candidate == path || !candidate.is_file() {
                             info(
                                 "Required key",
-                                "Choose the matching .rqkey file, not the database.",
+                                "Choose the matching .rqkey file or an image containing it, not the database.",
                             )?;
                             continue;
                         }
@@ -385,9 +385,7 @@ pub(in crate::desktop) fn master_dialog<T>(
                         if !required.is_file() {
                             info(
                                 "Required key not found",
-                                &format!(
-                                    "Use Choose RQKEY to locate {key_name} or its backup. Your other credentials cannot replace it."
-                                ),
+                                "Use Choose RQKEY to locate the required .rqkey file or its backup. Your other credentials cannot replace it.",
                             )?;
                             continue;
                         }
