@@ -5,7 +5,7 @@ export function Header () {
   return (
     <header class='site-header'>
       <a class='site-brand' href={to('/')}>
-        <img src={to('/logo.png')} alt='' width='36' height='36' />
+        <img src={to('/logo.png')} alt='KeeRust' width='36' height='36' />
         <strong>KeeRust</strong>
       </a>
       <span class='version-chip'>Latest version: {APP.version}</span>
