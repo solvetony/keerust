@@ -5,7 +5,7 @@
 KeeRust is a local password manager for **Linux with GNOME on Wayland**, inspired by [KeePassX](https://www.keepassx.org/) and [gpg4usb](https://gpg4usb.org/). It combines a familiar vault interface with the **RQDBX** format and tools for **OpenPGP** and **SSH**.
 
 - Name: KeeRust (crate/binary `keerust`)
-- Version: 0.1.0
+- Version: 0.1.1
 - Author: Eugene Gusev <admin@hda.me>
 - License: GPL-2.0-only OR GPL-3.0-only; combined Linux desktop distribution uses GPLv3
 - Source: https://github.com/solvetony/keerust

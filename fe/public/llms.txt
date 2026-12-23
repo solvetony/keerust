@@ -18,7 +18,7 @@ The checksum detects corruption, not publisher identity. Verify where the bundle
 
 ## Key facts
 
-- Version: 0.1.0
+- Version: 0.1.1
 - App ID: me.hda.KeeRust
 - License: GPL-2.0-only OR GPL-3.0-only (combined Linux desktop distribution: GPLv3)
 - Source: https://github.com/solvetony/keerust
