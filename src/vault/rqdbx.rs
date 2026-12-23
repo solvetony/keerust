@@ -468,31 +468,30 @@ pub(super) fn stage_with_progress(
     let key = Locked::random()?;
     let stream = Locked::<64>::random()?;
     let mut ciphertext = ciphertext_spool(path);
-    let enc = Encoder::new(
+    let mut enc = Encoder::new(
         BufWriter::with_capacity(64 * 1024, &mut ciphertext),
         &key,
         iv,
         None,
     )?;
-    let mut gz = GzEncoder::new(enc, Compression::default());
-    field(&mut gz, 1, &3u32.to_le_bytes())?;
-    field(&mut gz, 2, &*stream)?;
+    field(&mut enc, 1, &3u32.to_le_bytes())?;
+    field(&mut enc, 2, &*stream)?;
     if let Some(db) = db {
         if db.modern.is_some() {
-            inner(&mut db.reader()?, |_, bytes| attachment(&mut gz, bytes))?;
+            inner(&mut db.reader()?, |_, bytes| attachment(&mut enc, bytes))?;
         } else {
             scan_xml(
                 db.reader()?,
                 Some(db.header),
                 Inner::legacy(&db.stream),
-                Mode::Extract(&mut gz),
+                Mode::Extract(&mut enc),
                 |_| Ok(()),
                 std::io::sink(),
                 None,
             )?;
         }
     }
-    field(&mut gz, 0, &[])?;
+    field(&mut enc, 0, &[])?;
     let info = if let Some(db) = db {
         db.scan_mode(
             if compare {
@@ -504,7 +503,7 @@ pub(super) fn stage_with_progress(
                 })
             },
             |_| Ok(()),
-            &mut gz,
+            &mut enc,
             Some(Output {
                 header: None,
                 stream: cipher(&*stream),
@@ -515,7 +514,7 @@ pub(super) fn stage_with_progress(
     } else {
         let id = B64.encode(rand::random::<[u8; 16]>());
         write!(
-            gz,
+            enc,
             "<?xml version=\"1.0\" encoding=\"utf-8\"?><KeePassFile><Meta><Generator>KeeRust</Generator><DatabaseName></DatabaseName><MemoryProtection><ProtectPassword>True</ProtectPassword></MemoryProtection></Meta><Root><Group><UUID>{id}</UUID><Name>Root</Name></Group><DeletedObjects/></Root></KeePassFile>"
         )?;
         Info {
@@ -523,14 +522,14 @@ pub(super) fn stage_with_progress(
             ..Info::default()
         }
     };
-    gz.finish()?.finish()?;
+    enc.finish()?;
     let staging = Vault {
         indexed: None,
         body: Body::from_spool(ciphertext)?,
         key,
         iv: Zeroizing::new(iv.to_vec()),
         outer: OuterCipher::Aes,
-        gzip: true,
+        gzip: false,
         modern: Some(cost),
         rounds: 1_000_000,
         keepassx_xml: false,

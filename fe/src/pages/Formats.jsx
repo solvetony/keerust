@@ -18,6 +18,12 @@ export function Formats () {
         can fetch one entry through the directory rather than going through every other entry.
         Normal SQLite tools cannot read the passwords.
       </p>
+      <p>
+        KeeRust writes RQDBX entries and attachments without gzip. On open, it can resave a
+        supported gzip-compressed KDBX 4 stream named <code>.rqdbx</code> as indexed RQDBX after
+        confirmation. Reading or importing compressed KDBX still uses a gzip decoder whose
+        internal buffers are not guaranteed to be wiped.
+      </p>
       <table>
         <thead>
           <tr>

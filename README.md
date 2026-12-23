@@ -84,6 +84,8 @@ Compatibility depends on the file's settings, not its extension alone. Keep the 
 
 KDBX stores the vault as an encrypted stream. RQDBX uses SQLite as a container for an encrypted directory and separately encrypted entries, attachments and metadata. KeeRust can fetch one entry through the directory rather than going through every other entry. Normal SQLite tools cannot read the passwords. Searches and full checks still need to visit multiple records.
 
+KeeRust writes RQDBX entries and attachments without gzip, including during staging. If a `.rqdbx` file contains a supported gzip-compressed KDBX 4 stream, the desktop offers to resave it in place as indexed RQDBX 1.0 and shows progress. This creates a required `.rqkey`; back it up separately. You can decline and open the original without resaving. KDBX reads and imports can still use gzip, whose internal decoder buffers are not guaranteed to be wiped.
+
 | What changes | RQDBX 1.0 | KDBX 4.x | Legacy KDBX 3.1 |
 |---|---|---|---|
 | Open a record | The directory points directly to it. | Process the encrypted stream. | Process the encrypted stream. |

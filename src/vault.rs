@@ -70,8 +70,8 @@ use std::{
 use zeroize::{Zeroize, Zeroizing};
 mod limits;
 pub use limits::{
-    DEFAULT_LIMITS, FILE_TYPES, FileLimits, MAX_MB, file_description, read_database,
-    set_file_limits,
+    DEFAULT_LIMITS, FILE_TYPES, FileLimits, MAX_MB, file_description, gzip_rqdbx_candidate,
+    read_database, set_file_limits,
 };
 const MAX_XML: usize = 256 * 1024 * 1024;
 const MAX_ATTACHMENTS: usize = 128 * 1024 * 1024;
@@ -1139,10 +1139,21 @@ fn scan_xml(
                         }
                         let digest = if compressed {
                             let mut h = Sha256::new();
-                            let size = std::io::copy(
-                                &mut MultiGzDecoder::new(&raw[..]).take(attachment_budget + 1),
-                                &mut h,
-                            )?;
+                            let size = {
+                                let mut decoder =
+                                    MultiGzDecoder::new(&raw[..]).take(attachment_budget + 1);
+                                let mut scratch = locked::Pages::scratch(8192)?;
+                                let mut total = 0;
+                                loop {
+                                    let n = decoder.read(&mut scratch)?;
+                                    if n == 0 {
+                                        break total;
+                                    }
+                                    h.update(&scratch[..n]);
+                                    scratch[..n].zeroize();
+                                    total += n as u64;
+                                }
+                            };
                             ensure!(size <= attachment_budget, "attachment size");
                             attachment_budget -= size;
                             if let Mode::Extract(w) = &mut mode {
@@ -2019,6 +2030,23 @@ pub fn create_rqdbx(f: &mut Factors, path: &Path, _memory: Memory) -> Result<()>
     indexed::create(None, f, path, None, None, &mut |_| Ok(()))?;
     Ok(())
 }
+
+/// Replace a gzip-compressed stream named `.rqdbx` with a verified indexed vault.
+pub fn resave_gzip_rqdbx(
+    data: &[u8],
+    f: &mut Factors,
+    path: &Path,
+    mut progress: impl FnMut(u8) -> Result<()>,
+) -> Result<Info> {
+    let db = Vault::open(data, f)?;
+    ensure!(
+        db.modern.is_some() && db.gzip && gzip_rqdbx_candidate(path)?,
+        "Not a gzip-compressed .rqdbx stream"
+    );
+    progress(0)?;
+    indexed::create(Some(&db), f, path, None, Some(data), &mut progress)
+}
+
 pub fn convert(
     data: &[u8],
     f: &mut Factors,

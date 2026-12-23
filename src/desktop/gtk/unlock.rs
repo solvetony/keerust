@@ -25,8 +25,8 @@ pub(in crate::desktop) struct UnlockProgress {
 }
 
 impl UnlockProgress {
-    pub(in crate::desktop) fn show(&self, percent: u8) {
-        let text = CString::new(format!("Loading entries   {percent}%")).unwrap_or_default();
+    pub(in crate::desktop) fn show(&self, stage: &str, percent: u8) {
+        let text = CString::new(format!("{stage}   {percent}%")).unwrap_or_default();
         // SAFETY: The loading window retains the progress bar until verification finishes.
         unsafe {
             gtk_progress_bar_set_fraction(self.bar, f64::from(percent) / 100.0);

@@ -76,6 +76,8 @@ fn rqkey_is_required_and_can_move() -> Result<()> {
         assert_eq!(key.metadata()?.permissions().mode() & 0o077, 0);
     }
     let data = fs::read(&path)?;
+    assert!(is_indexed(&data));
+    assert!(!gzip_rqdbx_candidate(&path)?);
     let expected = inspect(&data, &mut f)?;
     assert!(inspect(&data, &mut password("pw")).is_err());
 
@@ -209,6 +211,48 @@ fn independent_file() -> Result<()> {
         Ok(())
     })?;
     assert!(matched);
+    Ok(())
+}
+
+#[test]
+fn resave_gzip_rqdbx_preserves_contents() -> Result<()> {
+    let source = include_bytes!("data/Example.kdbx");
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("legacy.RQDBX");
+    let kdbx = dir.path().join("source.kdbx");
+    fs::write(&path, source)?;
+    fs::write(&kdbx, source)?;
+    assert!(gzip_rqdbx_candidate(&path)?);
+    assert!(!gzip_rqdbx_candidate(&kdbx)?);
+    let mut f = password("sample");
+    let expected = inspect(source, &mut f)?;
+    let error = resave_gzip_rqdbx(source, &mut f, &path, |percent| {
+        anyhow::ensure!(percent < 50, "cancelled");
+        Ok(())
+    })
+    .unwrap_err();
+    assert_eq!(error.to_string(), "cancelled");
+    assert_eq!(fs::read(&path)?, source);
+    assert!(!rqkey_path(&path).exists());
+    assert!(f.rqkey.is_none());
+    let mut updates = Vec::new();
+    assert_eq!(
+        resave_gzip_rqdbx(source, &mut f, &path, |percent| {
+            updates.push(percent);
+            assert_eq!(fs::read(&path)?, source);
+            Ok(())
+        })?,
+        expected
+    );
+    assert_eq!(updates, [0, 50, 75]);
+    assert_eq!(f.rqkey, Some(rqkey_path(&path)));
+    let saved = fs::read(&path)?;
+    assert!(is_indexed(&saved));
+    assert!(!gzip_rqdbx_candidate(&path)?);
+    assert_eq!(inspect(&saved, &mut f)?, expected);
+    assert_eq!(*read_field(&saved, &mut f, 0, "Password")?, "dummy");
+    assert_eq!(*attachment(&saved, &mut f, 0, 0)?, b"hello");
+    assert_eq!(fs::read(kdbx)?, source);
     Ok(())
 }
 

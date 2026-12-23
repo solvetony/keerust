@@ -83,6 +83,32 @@ pub fn file_description(path: &Path) -> Result<(&'static str, u64)> {
     Ok((FILE_TYPES[kind(&header)?], metadata.len()))
 }
 
+/// Old stream files can share the .rqdbx extension with indexed vaults.
+pub fn gzip_rqdbx_candidate(path: &Path) -> Result<bool> {
+    use std::io::{Seek, SeekFrom};
+    if !path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("rqdbx"))
+    {
+        return Ok(false);
+    }
+    let mut file = std::fs::File::open(path)?;
+    if !matches!(kind(&take::<12>(&mut file)?), Ok(5 | 6)) {
+        return Ok(false);
+    }
+    // Compression is one of the supported KDBX 4 header fields; no payload reads are needed.
+    for _ in 0..6 {
+        let [id] = take(&mut file)?;
+        let size = u32::from_le_bytes(take(&mut file)?);
+        match id {
+            0 => break,
+            3 => return Ok(size == 4 && u32::from_le_bytes(take(&mut file)?) == 1),
+            _ => file.seek(SeekFrom::Current(i64::from(size)))?,
+        };
+    }
+    Ok(false)
+}
+
 pub fn read_database(path: impl AsRef<Path>) -> Result<Vec<u8>> {
     let mut file = std::fs::File::open(path)?;
     let mut bytes = Vec::new();

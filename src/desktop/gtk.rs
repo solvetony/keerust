@@ -972,6 +972,10 @@ pub fn wait(child: std::process::Child, message: &str) -> Result<bool> {
 #[test]
 #[ignore = "requires a GTK display"]
 fn unlock_window() -> Result<()> {
+    unsafe extern "C" {
+        fn gtk_progress_bar_get_fraction(bar: Widget) -> f64;
+        fn gtk_progress_bar_get_text(bar: Widget) -> Text;
+    }
     init()?;
     permissions(false)?;
     assert!(matches!(
@@ -1006,7 +1010,9 @@ fn unlock_window() -> Result<()> {
         let mut ticks = 0;
         assert!(progress.wait_until(|| {
             ticks += 1;
-            progress.show(42);
+            if ticks == 1 {
+                progress.show("Loading entries", 42);
+            }
             if ticks == 2 {
                 // SAFETY: Both windows are owned by the running test.
                 unsafe {
@@ -1014,6 +1020,17 @@ fn unlock_window() -> Result<()> {
                     assert_ne!(gtk_widget_get_visible(progress.loading), 0);
                     assert!(gtk_dialog_get_widget_for_response(progress.loading, -6).is_null());
                     assert!(!gtk_dialog_get_widget_for_response(progress.dialog, -6).is_null());
+                    assert_eq!(gtk_progress_bar_get_fraction(progress.bar), 0.42);
+                    assert_eq!(
+                        CStr::from_ptr(gtk_progress_bar_get_text(progress.bar)),
+                        c"Loading entries   42%"
+                    );
+                    progress.show("Resaving database", 75);
+                    assert_eq!(gtk_progress_bar_get_fraction(progress.bar), 0.75);
+                    assert_eq!(
+                        CStr::from_ptr(gtk_progress_bar_get_text(progress.bar)),
+                        c"Resaving database   75%"
+                    );
                 }
             }
             Ok(ticks == 3)

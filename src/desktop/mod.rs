@@ -404,6 +404,7 @@ fn worker(
             }
         }
         "open" | "open-progress" => {}
+        "resave-open-progress" if gui => {}
         "save" => {
             ensure!(!title.trim().is_empty(), "empty title");
             let edit = vault::Edit {
@@ -554,14 +555,19 @@ fn worker(
         _ => bail!("unknown database action"),
     }
     let data = vault::read_database(path)?;
-    let result = if action == "open-progress" {
-        catalog(&data, &mut factors, gui, &mut |percent| {
+    let result = match action {
+        "resave-open-progress" => (|| {
+            vault::resave_gzip_rqdbx(&data, &mut factors, path, |percent| relay(&[0xfe, percent]))?;
+            let result = list_titles(&vault::read_database(path)?, &mut factors, gui)?;
+            relay(&[0xfe, 100])?;
+            Ok(result)
+        })(),
+        "open-progress" => catalog(&data, &mut factors, gui, &mut |percent| {
             relay(&[0xfe, percent])
-        })
-    } else {
-        list_titles(&data, &mut factors, gui)
+        }),
+        _ => list_titles(&data, &mut factors, gui),
     };
-    if matches!(action, "open" | "open-progress")
+    if matches!(action, "open" | "open-progress" | "resave-open-progress")
         && let Some(slot) = old.slot
     {
         return result.with_context(|| {
@@ -1209,18 +1215,29 @@ pub(super) fn run(mode: Option<String>) -> Result<()> {
                 let Some(path) = gtk::choose(new, false)? else {
                     continue;
                 };
+                let resave = !new
+                    && vault::gzip_rqdbx_candidate(&path).unwrap_or(false)
+                    && gtk::confirm(
+                        "This .rqdbx file uses a gzip-compressed KDBX stream. Resave it as uncompressed RQDBX 1.0? This replaces the database and creates a required .rqkey next to it. Cancel to open without resaving.",
+                        "Resave and open",
+                    )?;
                 let Some(db) = gtk::master_dialog(&path, new, None, |key, progress| {
                     let mut session = SessionWorker::start(&path, key)?;
                     let raw = if new {
                         session.call("new", 0, "")?
                     } else {
-                        session.send("open-progress", 0, "")?;
+                        let (command, stage) = if resave {
+                            ("resave-open-progress", "Resaving database")
+                        } else {
+                            ("open-progress", "Loading entries")
+                        };
+                        session.send(command, 0, "")?;
                         let mut result = None;
                         if !progress.wait_until(|| {
                             while session.ready()? {
                                 let frame = session.receive()?;
                                 if let [0xfe, percent @ 0..=100] = frame.as_slice() {
-                                    progress.show(*percent);
+                                    progress.show(stage, *percent);
                                     if *percent == 0 || *percent == 100 {
                                         return Ok(false);
                                     }
@@ -1243,7 +1260,7 @@ pub(super) fn run(mode: Option<String>) -> Result<()> {
                     continue;
                 };
                 activate(&mut opened, &mut tabs, db);
-                if new {
+                if new || resave {
                     gtk::info("Protect your RQKEY", &rqkey_warning(&path))?;
                 }
                 message = "Database open";
@@ -1703,6 +1720,47 @@ fn keyfile_creation() -> Result<()> {
     assert_ne!(keerust::keys::file_key(&data), keerust::keys::hash(&data));
     assert!(create_keyfile(&path).is_err());
     assert_eq!(data, std::fs::read(path)?);
+    Ok(())
+}
+
+#[test]
+fn resave_on_open_reports_progress_and_loads_the_saved_snapshot() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("legacy.rqdbx");
+    let source = include_bytes!("../../tests/data/Example.kdbx");
+    std::fs::write(&path, source)?;
+    let mut password = vault::Locked::new()?;
+    password[..6].copy_from_slice(b"sample");
+    let input = encode(
+        Credentials {
+            pending: None,
+            password: Some((password, 6)),
+            keyfile: None,
+            rqkey: None,
+            slot: None,
+        },
+        "",
+    )?;
+    let mut updates = Vec::new();
+    let catalog = worker(
+        "resave-open-progress",
+        &path,
+        0,
+        &input.bytes[..input.len],
+        true,
+        &mut None,
+        &mut |frame| {
+            let [0xfe, percent] = frame else {
+                bail!("invalid progress frame")
+            };
+            updates.push(*percent);
+            Ok(())
+        },
+    )?;
+    assert_eq!(updates, [0, 50, 75, 100]);
+    let db = decode(&path, catalog.as_bytes())?;
+    assert!(db.indexed && db.current());
+    assert_eq!(db.rows[0].2, "Example");
     Ok(())
 }
 

@@ -155,37 +155,37 @@ fn intermediate(
     let key = Locked::random()?;
     let stream = Locked::random()?;
     let mut ciphertext = ciphertext_spool(path);
-    let enc = Encoder::new(
+    // Only the final KDBX writer needs compression. Keep staging out of gzip scratch.
+    let mut enc = Encoder::new(
         BufWriter::with_capacity(64 * 1024, &mut ciphertext),
         &key,
         iv,
         modern.is_none().then_some(&start),
     )?;
-    let mut gz = GzEncoder::new(enc, Compression::default());
     let cipher = if let Some(db) = source.filter(|_| modern.is_some()) {
         let seed = Locked::<64>::random()?;
-        rqdbx::field(&mut gz, 1, &3u32.to_le_bytes())?;
-        rqdbx::field(&mut gz, 2, &*seed)?;
+        rqdbx::field(&mut enc, 1, &3u32.to_le_bytes())?;
+        rqdbx::field(&mut enc, 2, &*seed)?;
         rqdbx::inner(&mut db.reader()?, |_, data| {
-            rqdbx::attachment(&mut gz, data)
+            rqdbx::attachment(&mut enc, data)
         })?;
         if let Some(bytes) = extra {
-            rqdbx::attachment(&mut gz, bytes)?;
+            rqdbx::attachment(&mut enc, bytes)?;
         }
-        rqdbx::field(&mut gz, 0, &[])?;
+        rqdbx::field(&mut enc, 0, &[])?;
         rqdbx::cipher(&*seed)
     } else {
         FieldCipher::Legacy(Box::new(salsa(&stream)))
     };
-    build(&mut gz, cipher)?;
-    gz.finish()?.finish()?;
+    build(&mut enc, cipher)?;
+    enc.finish()?;
     Ok(Vault {
         indexed: None,
         body: Body::from_spool(ciphertext)?,
         key,
         iv: Zeroizing::new(iv.to_vec()),
         outer: OuterCipher::Aes,
-        gzip: true,
+        gzip: false,
         modern,
         rounds: source.map_or(1_000_000, |db| db.rounds),
         keepassx_xml: source.is_some_and(|db| db.keepassx_xml),
@@ -193,6 +193,39 @@ fn intermediate(
         header: [0; 32],
         start,
     })
+}
+
+#[test]
+fn management_and_import_stage_without_gzip() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("staged");
+    let source = Vault::open(
+        include_bytes!("../../tests/data/Login.rqdbx"),
+        &mut Factors {
+            password: Some("masterpw"),
+            rqkey: Some("tests/data/Login.rqkey".into()),
+            ..Default::default()
+        },
+    )?;
+    for db in [None, Some(&source)] {
+        let staged = intermediate(&path, db, db.map(|_| b"file".as_slice()), |out, _| {
+            out.write_all(b"<KeePassFile/>")?;
+            Ok(())
+        })?;
+        assert!(!staged.gzip);
+        let mut reader = staged.reader()?;
+        if db.is_some() {
+            let inner = rqdbx::inner(&mut reader, |_, bytes| {
+                assert_eq!(bytes, b"file");
+                Ok(())
+            })?;
+            assert_eq!(inner.blobs.len(), 1);
+        }
+        let mut payload = Zeroizing::new(Vec::new());
+        reader.read_to_end(&mut payload)?;
+        assert_eq!(*payload, b"<KeePassFile/>");
+    }
+    Ok(())
 }
 
 fn persist(source: &[u8], db: Vault, f: &mut Factors, path: &Path) -> Result<()> {
