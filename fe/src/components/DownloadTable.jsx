@@ -1,4 +1,4 @@
-import { ARTIFACTS, releaseUrl, APP } from '../data/release.js'
+import { ARTIFACTS, releaseUrl } from '../data/release.js'
 
 export function DownloadTable () {
   return (
@@ -23,9 +23,9 @@ export function DownloadTable () {
             <td>{a.size}</td>
             <td class='hash'>{a.sha256}</td>
             <td>
-              {a.sha256 === '-'
-                ? <a href={`${APP.releasesLatest}/download/SHA256SUMS`}>SHA256SUMS</a>
-                : <a href={releaseUrl(a.file)}>Download</a>}
+              <a href={releaseUrl(a.file)}>
+                {a.file === 'SHA256SUMS' ? 'SHA256SUMS' : 'Download'}
+              </a>
             </td>
           </tr>
         ))}

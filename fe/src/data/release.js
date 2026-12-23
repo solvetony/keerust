@@ -6,8 +6,9 @@ export const APP = {
   license: 'GPL-2.0-only OR GPL-3.0-only (combined Linux desktop distribution: GPLv3)',
   author: 'Eugene Gusev <admin@hda.me>',
   repo: 'https://github.com/solvetony/keerust',
-  releases: 'https://github.com/solvetony/keerust/releases',
-  releasesLatest: 'https://github.com/solvetony/keerust/releases/latest',
+  releases: 'https://github.com/solvetony/keerust/releases/tag/v0.1.0',
+  releasesLatest: 'https://github.com/solvetony/keerust/releases/tag/v0.1.0',
+  tag: 'v0.1.0',
   inspiredBy: 'KeePassX and gpg4usb'
 }
 
@@ -15,8 +16,8 @@ export const ARTIFACTS = [
   {
     file: 'KeeRust-x86_64.flatpak',
     label: 'Flatpak bundle',
-    size: '≈ 35.8 MB',
-    sha256: '714c0d980643e127130bdda0575405c6b671f4a2d3e6ce1ca7d3c8bca5e9619c',
+    size: '≈ 38 MB',
+    sha256: '8a0dc89513f8f13e46131a666cb9e72b4ae3c57d7e628f016e8e84c850f3f690',
     required: true
   },
   {
@@ -30,13 +31,13 @@ export const ARTIFACTS = [
     file: 'keerust-ssh-receiver',
     label: 'SSH receiver (optional)',
     size: '≈ 616 KB',
-    sha256: '58846822fd4ccc0e2fdfcffe80dc80630ecb933a2844ce301489ceb6af5b3a91',
+    sha256: '4d94e93b3ac3388942e6db9c36de5142a7040ab2a3123be194f98018ebf5e83e',
     required: false
   }
 ]
 
 export function releaseUrl (file) {
-  return `${APP.releasesLatest}/download/${file}`
+  return `https://github.com/solvetony/keerust/releases/download/v0.1.0/${file}`
 }
 
 export const NAV = [
