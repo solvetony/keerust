@@ -499,7 +499,7 @@ pub(super) fn run(opened: &mut Option<Database>, window: &gtk::Dialog) -> Result
         window.hide();
         gtk::intent_type(&command)?;
         handoff.start_wait();
-        return gtk::await_intent_key(&handoff);
+        return gtk::await_intent_key(|| handoff.deliver());
     }
     let command;
     let entered;

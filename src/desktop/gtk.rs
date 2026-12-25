@@ -1251,6 +1251,19 @@ fn native_dialog() -> Result<()> {
     session_lock();
     assert!(prompt("Screen locked", "synthetic")?.is_none());
     assert!(take_idle_lock());
+    unsafe extern "C" fn request_lock(_: Widget) -> i32 {
+        session_lock();
+        0
+    }
+    // SAFETY: The one-shot test timer does not access its user data.
+    unsafe { g_timeout_add(0, request_lock, std::ptr::null_mut()) };
+    let mut delivery_attempts = 0;
+    await_intent_key(|| {
+        delivery_attempts += 1;
+        Ok(true)
+    })?;
+    assert_eq!(delivery_attempts, 0);
+    assert!(take_idle_lock());
     LOCK_ON_REMOVAL.set(false);
     token_removed();
     assert!(!take_idle_lock());
@@ -1489,9 +1502,9 @@ fn connect(sender: Widget, signal: &CStr, dialog: Widget, id: i32) {
 mod hosts;
 pub(super) use hosts::intent_host;
 
-pub(super) fn await_intent_key(handoff: &super::intent_handoff::Handoff) -> Result<()> {
+pub(super) fn await_intent_key(mut deliver: impl FnMut() -> Result<bool>) -> Result<()> {
     struct Pending<'a> {
-        handoff: &'a super::intent_handoff::Handoff,
+        deliver: &'a mut dyn FnMut() -> Result<bool>,
         dialog: Widget,
         result: Result<bool>,
     }
@@ -1499,7 +1512,11 @@ pub(super) fn await_intent_key(handoff: &super::intent_handoff::Handoff) -> Resu
         // SAFETY: The modal loop owns the stack state until its timer is removed.
         unsafe {
             let pending = &mut *data.cast::<Pending<'_>>();
-            pending.result = pending.handoff.deliver();
+            if idle_lock_pending() {
+                gtk_dialog_response(pending.dialog, -21);
+                return 1;
+            }
+            pending.result = (pending.deliver)();
             if !matches!(pending.result, Ok(false)) {
                 gtk_dialog_response(pending.dialog, 2);
             }
@@ -1518,7 +1535,7 @@ pub(super) fn await_intent_key(handoff: &super::intent_handoff::Handoff) -> Resu
         gtk_dialog_add_button(dialog.0, c"Cancel".as_ptr(), -6);
         gtk_widget_show_all(dialog.0);
         let mut pending = Pending {
-            handoff,
+            deliver: &mut deliver,
             dialog: dialog.0,
             result: Ok(false),
         };
