@@ -209,7 +209,7 @@ function schemaMarkup (kind, title, description, url) {
         {
           '@type': 'HowToStep',
           name: 'Download',
-          text: 'Download KeeRust-x86_64.flatpak and SHA256SUMS from the v0.1.2 release.'
+          text: 'Download KeeRust-x86_64.flatpak and SHA256SUMS from the v0.1.3 release.'
         },
         {
           '@type': 'HowToStep',
