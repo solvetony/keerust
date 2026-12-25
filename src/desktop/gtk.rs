@@ -1548,15 +1548,7 @@ pub(super) fn await_intent_key(mut deliver: impl FnMut() -> Result<bool>) -> Res
 
 pub(super) fn intent_type(value: &str) -> Result<()> {
     std::thread::sleep(std::time::Duration::from_secs(5));
-    for c in value.chars() {
-        let symbol = if u32::from(c) <= 255 {
-            u32::from(c)
-        } else {
-            0x01000000 | u32::from(c)
-        };
-        clipboard::tap(&symbol.to_le_bytes())?;
-    }
-    Ok(())
+    super::portal::type_text(value)
 }
 
 pub fn prompt(label: &str, initial: &str) -> Result<Option<Zeroizing<String>>> {

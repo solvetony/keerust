@@ -188,7 +188,7 @@ impl Target<'_> {
         Ok(())
     }
 }
-pub(crate) fn symbol(k: &mut impl Keyboard, c: char, emit: bool) -> Result<()> {
+pub fn symbol(k: &mut impl Keyboard, c: char, emit: bool) -> Result<()> {
     k.check()?;
     if matches!(c, '\n' | '\t') {
         if emit {

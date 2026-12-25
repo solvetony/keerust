@@ -1,5 +1,5 @@
 use anyhow::{Result, ensure};
-use keerust::typing::Keyboard;
+use keerust::typing::{self, Keyboard};
 use std::{thread::sleep, time::Duration};
 
 unsafe extern "C" {
@@ -87,6 +87,18 @@ pub fn run(mode: &str) -> Result<()> {
         keerust::vault::type_sample_login(mode == "login", session)
     })
 }
+
+/// Type a literal command or credential using the same symbol path as Auto-Type.
+pub fn type_text(text: &str) -> Result<()> {
+    with_session("selected", |session| {
+        session.before_typing()?;
+        for c in text.chars() {
+            typing::symbol(session, c, true)?;
+        }
+        Ok(())
+    })
+}
+
 pub fn login(
     data: &[u8],
     f: &mut keerust::keys::Factors,

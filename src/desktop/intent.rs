@@ -118,7 +118,7 @@ impl Host {
             "Use the SSH receiver for a stored private key"
         );
         let (host, user, port) = self.target()?;
-        let login = if user.is_empty() {
+        let login = if user.is_empty() || user == "-" {
             String::new()
         } else {
             format!("-l {user} ")
@@ -132,7 +132,7 @@ impl Host {
                 None => "-o IdentitiesOnly=yes ".to_owned(),
             }
         } else if self.authentication == "password" || self.ssh_credential.is_some() {
-            "-o PubkeyAuthentication=no ".to_owned()
+            "-o PreferredAuthentications=password -o PubkeyAuthentication=no ".to_owned()
         } else {
             String::new()
         };
@@ -542,6 +542,20 @@ fn reads_intentaiops_fixture_and_rejects_shell_syntax() -> Result<()> {
         host.command(None)?
             .ends_with("-p 2222 -l tester -- 127.0.0.1")
     );
+    assert!(
+        host.command(None)?
+            .contains("PreferredAuthentications=password")
+    );
+    host.connection_url = "ssh://192.0.2.10".to_owned();
+    host.authentication = "password".to_owned();
+    let bare = host.command(None)?;
+    assert_eq!(
+        bare,
+        "ssh -o StrictHostKeyChecking=ask -o PreferredAuthentications=password -o PubkeyAuthentication=no -p 22 -- 192.0.2.10"
+    );
+    assert!(!bare.contains("-l -"));
+    assert!(!bare.contains(" - -"));
+    host.connection_url = "ssh://tester@127.0.0.1:2222".to_owned();
     assert!(
         host.command(Some(1080))?
             .contains("-N -o ExitOnForwardFailure=yes -D 127.0.0.1:1080")
