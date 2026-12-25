@@ -25,6 +25,8 @@ const PREVIOUS_RECEIVER_SHA256: &[&str] = &[
     "57cfd00cd15a75e3891a40a65019c57d609e2e10816f682b54cf9a076a41adc0",
     "d8367f010a573948abaf1a7c5b52c33d5b1763ce335535535b162f45dd814287",
     "0e6d81721e5e06b04c0d1e854392621ef104d5003a1cae984844b82ab13c38c6",
+    "58846822fd4ccc0e2fdfcffe80dc80630ecb933a2844ce301489ceb6af5b3a91",
+    "4d94e93b3ac3388942e6db9c36de5142a7040ab2a3123be194f98018ebf5e83e",
 ];
 const RECEIVER_NAME: &str = "keerust-ssh-receiver";
 
@@ -36,6 +38,12 @@ fn known_previous(hash: &str) -> bool {
 fn receiver_upgrade_requires_a_known_digest() {
     assert!(known_previous(
         "7b5e81cb793f238d79f7f61f234a29406e7df3b0c77eef36dbf9a921a0002128"
+    ));
+    assert!(known_previous(
+        "58846822fd4ccc0e2fdfcffe80dc80630ecb933a2844ce301489ceb6af5b3a91"
+    ));
+    assert!(known_previous(
+        "4d94e93b3ac3388942e6db9c36de5142a7040ab2a3123be194f98018ebf5e83e"
     ));
     assert!(!known_previous(&digest(b"modified receiver")));
 }
